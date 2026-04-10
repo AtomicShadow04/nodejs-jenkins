@@ -34,10 +34,13 @@ pipeline {
         stage('Push to DockerHub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    bat "echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin"
-                    bat "docker push atomicshadow04/nodejs-demo-app:latest"
-                }
+                    bat """
+                    echo {"auths":{"https://index.docker.io/v1/":{"auth":""}}} > %USERPROFILE%\\.docker\\config.json
+                    docker login -u %DOCKER_USER% -p %DOCKER_PASS%
+                    docker push atomicshadow04/nodejs-demo-app:latest
+                """
             }
+        }
         }
     }
 
