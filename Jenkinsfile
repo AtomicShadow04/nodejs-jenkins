@@ -5,11 +5,6 @@ pipeline {
         nodejs 'NodeJS-20'
     }
 
-    environment {
-        DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
-        IMAGE_NAME = 'atomicshadow04/nodejs-demo-app'
-    }
-
     stages {
 
         stage('Checkout') {
@@ -32,14 +27,16 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat "docker build -t %IMAGE_NAME%:latest ."
+                bat "docker build -t atomicshadow04/nodejs-demo-app:latest ."
             }
         }
 
         stage('Push to DockerHub') {
             steps {
-                bat "echo %DOCKERHUB_CREDENTIALS_PSW% | docker login -u %DOCKERHUB_CREDENTIALS_USR% --password-stdin"
-                bat "docker push %IMAGE_NAME%:latest"
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    bat "echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin"
+                    bat "docker push atomicshadow04/nodejs-demo-app:latest"
+                }
             }
         }
     }
